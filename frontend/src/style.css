@@ -1,0 +1,281 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+  color: #333;
+}
+
+#app {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+h1 {
+  color: #2c3e50;
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.section {
+  background-color: white;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.input-group {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+input[type="text"], input[type="file"] {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+button {
+  padding: 10px 20px;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s;
+}
+
+button:hover {
+  background-color: #2980b9;
+}
+
+button.secondary {
+  background-color: #95a5a6;
+}
+
+button.secondary:hover {
+  background-color: #7f8c8d;
+}
+
+button.danger {
+  background-color: #e74c3c;
+}
+
+button.danger:hover {
+  background-color: #c0392b;
+}
+
+button.success {
+  background-color: #2ecc71;
+}
+
+button.success:hover {
+  background-color: #27ae60;
+}
+
+.buttons-group {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.preview-container {
+  display: flex;
+  gap: 20px;
+  height: 600px;
+  margin-top: 20px;
+}
+
+.preview-panel {
+  flex: 1;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.preview-panel h3 {
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #ddd;
+  font-size: 16px;
+  text-align: center;
+}
+
+.preview-iframe {
+  width: 100%;
+  height: calc(100% - 40px);
+  border: none;
+}
+
+.mobile-preview {
+  width: 375px;
+  height: 667px;
+  margin: 20px auto;
+  border: 16px solid #333;
+  border-radius: 36px;
+  overflow: hidden;
+  position: relative;
+}
+
+.mobile-preview::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100px;
+  height: 16px;
+  background-color: #333;
+  border-radius: 8px 8px 0 0;
+}
+
+.mobile-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.code-preview {
+  width: 100%;
+  height: calc(100% - 40px);
+  margin: 0;
+  padding: 15px;
+  background-color: #f5f5f5;
+  border: none;
+  overflow: auto;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.code-preview code {
+  color: #333;
+}
+
+/* 代码高亮样式 */
+.code-preview code .html-tag {
+  color: #0000ff;
+}
+
+.code-preview code .html-attribute {
+  color: #ff0000;
+}
+
+.code-preview code .html-value {
+  color: #008000;
+}
+
+.code-preview code .css-selector {
+  color: #800080;
+}
+
+.code-preview code .css-property {
+  color: #ff0000;
+}
+
+.code-preview code .css-value {
+  color: #0000ff;
+}
+
+.code-preview code .js-keyword {
+  color: #0000ff;
+}
+
+.code-preview code .js-string {
+  color: #008000;
+}
+
+.code-preview code .js-number {
+  color: #ff0000;
+}
+
+.path-replace {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.style-options {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.style-option {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  cursor: pointer;
+  text-align: center;
+  flex: 1;
+}
+
+.style-option:hover {
+  background-color: #f8f9fa;
+}
+
+.style-option.selected {
+  background-color: #3498db;
+  color: white;
+  border-color: #3498db;
+}
+
+.status-message {
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+
+.status-message.success {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.status-message.error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+@media (max-width: 768px) {
+  .input-group {
+    flex-direction: column;
+  }
+  
+  .buttons-group {
+    flex-direction: column;
+  }
+  
+  .preview-container {
+    flex-direction: column;
+    height: auto;
+  }
+  
+  .path-replace {
+    flex-direction: column;
+  }
+  
+  .style-options {
+    flex-direction: column;
+  }
+}

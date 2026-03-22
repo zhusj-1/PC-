@@ -1,0 +1,2654 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC转移动端适配工具</title>
+    <style>
+        :root {
+            --primary: #4a90d9;
+            --primary-hover: #357abd;
+            --success: #52c41a;
+            --warning: #faad14;
+            --error: #ff4d4f;
+            --bg: #f0f2f5;
+            --card-bg: #fff;
+            --border: #d9d9d9;
+            --text: #333;
+            --text-secondary: #666;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 20px;
+            border-radius: 12px;
+        }
+        
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .card-title .icon {
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .input-group input[type="text"],
+        .input-group textarea {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        .input-group input:focus,
+        .input-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(74, 144, 217, 0.1);
+        }
+        
+        textarea {
+            width: 100%;
+            min-height: 500px;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            resize: vertical;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-1px);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #45a814;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d99a10;
+        }
+        
+        .btn-error {
+            background: var(--error);
+            color: white;
+        }
+        
+        .btn-error:hover {
+            background: #d9363e;
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        
+        .btn-secondary:hover {
+            background: #e8e8e8;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .tab:hover {
+            color: var(--primary);
+        }
+        
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .preview-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .preview-panel {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .preview-header {
+            padding: 12px 16px;
+            background: #fafafa;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .preview-header h4 {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .preview-body {
+            height: 500px;
+            overflow: auto;
+        }
+        
+        .preview-body iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .mobile-frame {
+            width: 375px;
+            height: 667px;
+            margin: 20px auto;
+            border: 12px solid #1a1a1a;
+            border-radius: 40px;
+            position: relative;
+            background: white;
+            overflow: hidden;
+        }
+        
+        .mobile-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 25px;
+            background: #1a1a1a;
+            border-radius: 0 0 20px 20px;
+            z-index: 10;
+        }
+        
+        .mobile-frame iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+        
+        .style-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin: 20px 0;
+        }
+        
+        .style-card {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .style-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+        
+        .style-card.selected {
+            border-color: var(--primary);
+            background: rgba(74, 144, 217, 0.05);
+        }
+        
+        .style-card h4 {
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+        
+        .style-card p {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .diff-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .diff-panel {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .diff-panel h4 {
+            padding: 12px 16px;
+            background: #fafafa;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        
+        .diff-content {
+            padding: 16px;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+        
+        .diff-line {
+            padding: 2px 8px;
+            margin: 2px 0;
+            border-radius: 4px;
+        }
+        
+        .diff-added {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .diff-removed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .diff-modified {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+        
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--error); }
+        .toast.warning { background: var(--warning); }
+        .toast.info { background: var(--primary); }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+        
+        .history-item {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .history-item:hover {
+            background: #fafafa;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-time {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal.show {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .file-upload {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: rgba(74, 144, 217, 0.02);
+        }
+        
+        .file-upload.dragover {
+            border-color: var(--primary);
+            background: rgba(74, 144, 217, 0.05);
+        }
+        
+        .progress-bar {
+            height: 4px;
+            background: #e8e8e8;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            transition: width 0.3s;
+        }
+        
+        .code-editor {
+            position: relative;
+        }
+        
+        .code-editor textarea {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            tab-size: 2;
+        }
+        
+        .line-numbers {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 40px;
+            height: 100%;
+            background: #fafafa;
+            border-right: 1px solid var(--border);
+            padding: 12px 8px;
+            text-align: right;
+            font-family: monospace;
+            font-size: 13px;
+            color: var(--text-secondary);
+            user-select: none;
+        }
+        
+        .screen-size-selector {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        
+        .screen-size-btn {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+        
+        .screen-size-btn:hover,
+        .screen-size-btn.active {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        @media (max-width: 1024px) {
+            .preview-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .diff-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .style-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PC转移动端适配工具</h1>
+            <p>纯前端本地运行 | 无需服务器 | 数据不上传</p>
+        </header>
+        
+        <div class="card">
+            <div class="card-title">
+                <span class="icon">1</span>
+                网页抓取与资源保存
+            </div>
+            <div class="tabs">
+                <div class="tab active" data-tab="url">URL抓取</div>
+                <div class="tab" data-tab="paste">粘贴代码</div>
+                <div class="tab" data-tab="upload">上传文件</div>
+            </div>
+            
+            <div class="tab-content active" id="tab-url">
+                <div class="input-group">
+                    <input type="text" id="urlInput" placeholder="请输入网页URL地址（如：https://example.com）">
+                    <button class="btn btn-primary" onclick="fetchUrl()">抓取网页</button>
+                </div>
+                <div style="margin-top: 12px; padding: 12px; background: #f0f9ff; border-radius: 8px; border: 1px solid #bae6fd;">
+                    <p style="font-size: 13px; color: #0369a1; margin-bottom: 8px;">
+                        <strong>跨域解决方案：</strong>工具会自动尝试多个代理服务，如果都失败请使用粘贴代码方式
+                    </p>
+                    <div class="btn-group">
+                        <button class="btn btn-secondary" onclick="openCorsProxyHelp()">查看跨域解决方案</button>
+                        <button class="btn btn-secondary" onclick="useClipboardMethod()">使用剪贴板方式</button>
+                    </div>
+                </div>
+                <div id="proxyStatus" style="margin-top: 12px; font-size: 12px; color: var(--text-secondary);"></div>
+            </div>
+            
+            <div class="tab-content" id="tab-paste">
+                <textarea id="htmlInput" placeholder="请粘贴HTML代码..."></textarea>
+                <div class="btn-group" style="margin-top: 12px;">
+                    <button class="btn btn-primary" onclick="parseHtml()">解析代码</button>
+                    <button class="btn btn-secondary" onclick="loadSample()">加载示例</button>
+                    <button class="btn btn-warning" onclick="loadFromLocalStorage()">恢复上次工作</button>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="tab-upload">
+                <div class="file-upload" id="dropZone">
+                    <p>拖拽文件到此处或点击选择文件</p>
+                    <p style="font-size: 12px; color: var(--text-secondary); margin-top: 8px;">支持 HTML、CSS、JS 文件</p>
+                    <input type="file" id="fileInput" multiple accept=".html,.css,.js,.htm" style="display: none;">
+                </div>
+                <div id="fileList" style="margin-top: 12px;"></div>
+            </div>
+        </div>
+        
+        <div class="card" id="operationsCard" style="display: none;">
+            <div class="card-title">
+                <span class="icon">2</span>
+                操作工具
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="optimizeCode()">一键优化</button>
+                <button class="btn btn-warning" onclick="showPathReplace()">一键替换</button>
+                <button class="btn btn-secondary" onclick="resetToHistory()">重置</button>
+                <button class="btn btn-success" onclick="showConvertOptions()">一键转换</button>
+                <button class="btn btn-primary" onclick="showDiff()">一键比较</button>
+                <button class="btn btn-secondary" onclick="showHistory()">历史记录</button>
+                <button class="btn btn-warning" onclick="showResourceList()">查看资源</button>
+            </div>
+            
+            <div id="pathReplacePanel" style="display: none; margin-top: 16px; padding: 16px; background: #fafafa; border-radius: 8px;">
+                <h4 style="margin-bottom: 12px;">路径替换</h4>
+                <div class="input-group">
+                    <input type="text" id="oldPath" placeholder="旧路径（如：https://example.com/）">
+                </div>
+                <div class="input-group">
+                    <input type="text" id="newPath" placeholder="新路径（如：./ 或留空表示删除）">
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-primary" onclick="replacePaths()">执行替换</button>
+                    <button class="btn btn-secondary" onclick="autoReplacePaths()">自动替换所有外部路径</button>
+                </div>
+            </div>
+            
+            <div id="convertPanel" style="display: none; margin-top: 16px;">
+                <h4 style="margin-bottom: 12px;">选择移动端适配风格</h4>
+                <div class="style-options">
+                    <div class="style-card selected" data-style="1" onclick="selectStyle(1)">
+                        <h4>基础响应式</h4>
+                        <p>使用媒体查询实现基础适配，适合传统网站</p>
+                    </div>
+                    <div class="style-card" data-style="2" onclick="selectStyle(2)">
+                        <h4>REM布局</h4>
+                        <p>使用rem单位实现弹性布局，适合现代网站</p>
+                    </div>
+                    <div class="style-card" data-style="3" onclick="selectStyle(3)">
+                        <h4>移动优先</h4>
+                        <p>移动端优先设计，渐进增强PC端体验</p>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-success" onclick="convertToMobile()">开始转换</button>
+                    <button class="btn btn-primary" onclick="generateMultiVersions()">生成多版本适配</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" id="previewCard" style="display: none;">
+            <div class="card-title">
+                <span class="icon">3</span>
+                实时预览
+            </div>
+            <div class="screen-size-selector">
+                <span style="line-height: 32px; margin-right: 8px;">移动端屏幕：</span>
+                <button class="screen-size-btn active" onclick="changeMobileSize(375, 667)">iPhone SE (375x667)</button>
+                <button class="screen-size-btn" onclick="changeMobileSize(414, 896)">iPhone XR (414x896)</button>
+                <button class="screen-size-btn" onclick="changeMobileSize(360, 640)">Android (360x640)</button>
+                <button class="screen-size-btn" onclick="changeMobileSize(768, 1024)">iPad (768x1024)</button>
+            </div>
+            <div class="preview-container">
+                <div class="preview-panel">
+                    <div class="preview-header">
+                        <h4>PC端原始效果</h4>
+                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="refreshPcPreview()">刷新</button>
+                    </div>
+                    <div class="preview-body">
+                        <iframe id="pcPreview" sandbox="allow-same-origin allow-scripts allow-forms"></iframe>
+                    </div>
+                </div>
+                <div class="preview-panel">
+                    <div class="preview-header">
+                        <h4>移动端适配效果</h4>
+                        <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="refreshMobilePreview()">刷新</button>
+                    </div>
+                    <div class="preview-body" style="display: flex; justify-content: center; align-items: flex-start; background: #f0f0f0;">
+                        <div class="mobile-frame" id="mobileFrame">
+                            <iframe id="mobilePreview" sandbox="allow-same-origin allow-scripts allow-forms"></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" id="codeCard" style="display: none;">
+            <div class="card-title">
+                <span class="icon">4</span>
+                代码编辑
+            </div>
+            <div class="tabs" id="codeTabs">
+                <div class="tab active" data-tab="html-code">HTML</div>
+                <div class="tab" data-tab="css-code">CSS</div>
+                <div class="tab" data-tab="js-code">JavaScript</div>
+            </div>
+            <div class="tab-content active" id="tab-html-code">
+                <textarea id="htmlCode" class="code-editor" oninput="onCodeChange('html')"></textarea>
+            </div>
+            <div class="tab-content" id="tab-css-code">
+                <textarea id="cssCode" class="code-editor" oninput="onCodeChange('css')"></textarea>
+            </div>
+            <div class="tab-content" id="tab-js-code">
+                <textarea id="jsCode" class="code-editor" oninput="onCodeChange('js')"></textarea>
+            </div>
+            <div class="btn-group" style="margin-top: 12px;">
+                <button class="btn btn-primary" onclick="applyCodeChanges()">应用更改</button>
+                <button class="btn btn-success" onclick="downloadProject()">下载项目</button>
+                <button class="btn btn-secondary" onclick="formatCode()">格式化代码</button>
+                <button class="btn btn-warning" onclick="saveToLocalStorage(); showToast('已保存到本地存储', 'success');">保存到本地</button>
+            </div>
+        </div>
+        
+        <div class="card" id="diffCard" style="display: none;">
+            <div class="card-title">
+                <span class="icon">5</span>
+                代码比较
+            </div>
+            <div class="diff-container">
+                <div class="diff-panel">
+                    <h4>原始代码</h4>
+                    <div class="diff-content" id="originalCode"></div>
+                </div>
+                <div class="diff-panel">
+                    <h4>适配后代码</h4>
+                    <div class="diff-content" id="modifiedCode"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card" id="multiVersionCard" style="display: none;">
+            <div class="card-title">
+                <span class="icon">6</span>
+                多版本移动端适配
+            </div>
+            <div id="versionList"></div>
+        </div>
+    </div>
+    
+    <div class="modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>历史记录</h3>
+                <button class="modal-close" onclick="closeModal('historyModal')">&times;</button>
+            </div>
+            <div class="history-list" id="historyList"></div>
+        </div>
+    </div>
+    
+    <div class="modal" id="versionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>选择适配版本</h3>
+                <button class="modal-close" onclick="closeModal('versionModal')">&times;</button>
+            </div>
+            <div id="versionOptions"></div>
+        </div>
+    </div>
+
+    <script>
+        let projectData = {
+            originalHtml: '',
+            originalCss: '',
+            originalJs: '',
+            html: '',
+            css: '',
+            js: '',
+            resources: []
+        };
+        
+        let historyStack = [];
+        let currentStyle = 1;
+        let mobileWidth = 375;
+        let mobileHeight = 667;
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const tabId = this.dataset.tab;
+                const parent = this.parentElement;
+                
+                parent.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tabContents = parent.parentElement.querySelectorAll('.tab-content');
+                tabContents.forEach(content => content.classList.remove('active'));
+                
+                const targetContent = document.getElementById('tab-' + tabId);
+                if (targetContent) {
+                    targetContent.classList.add('active');
+                }
+            });
+        });
+        
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        function handleFiles(files) {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            let htmlFile = null;
+            const cssFiles = [];
+            const jsFiles = [];
+            
+            Array.from(files).forEach(file => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                if (ext === 'html' || ext === 'htm') {
+                    htmlFile = file;
+                } else if (ext === 'css') {
+                    cssFiles.push(file);
+                } else if (ext === 'js') {
+                    jsFiles.push(file);
+                }
+            });
+            
+            if (!htmlFile) {
+                showToast('请上传HTML文件', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                projectData.html = e.target.result;
+                projectData.originalHtml = e.target.result;
+                
+                let cssContent = '';
+                let jsContent = '';
+                let loaded = 0;
+                const total = cssFiles.length + jsFiles.length;
+                
+                const checkComplete = () => {
+                    loaded++;
+                    if (loaded >= total) {
+                        projectData.css = cssContent;
+                        projectData.js = jsContent;
+                        projectData.originalCss = cssContent;
+                        projectData.originalJs = jsContent;
+                        
+                        saveHistory('上传文件');
+                        showOperations();
+                        autoSaveToLocal();
+                    }
+                };
+                
+                if (total === 0) {
+                    projectData.css = '';
+                    projectData.js = '';
+                    projectData.originalCss = '';
+                    projectData.originalJs = '';
+                    saveHistory('上传文件');
+                    showOperations();
+                    showToast('文件上传成功', 'success');
+                    return;
+                }
+                
+                cssFiles.forEach(file => {
+                    const r = new FileReader();
+                    r.onload = (e) => {
+                        cssContent += e.target.result + '\n';
+                        checkComplete();
+                    };
+                    r.readAsText(file);
+                });
+                
+                jsFiles.forEach(file => {
+                    const r = new FileReader();
+                    r.onload = (e) => {
+                        jsContent += e.target.result + '\n';
+                        checkComplete();
+                    };
+                    r.readAsText(file);
+                });
+            };
+            reader.readAsText(htmlFile);
+        }
+        
+        const corsProxies = [
+            { name: '本地代理 (localhost:8081)', url: (target) => `http://localhost:8081/${target}`, local: true },
+            { name: 'AllOrigins', url: (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}` },
+            { name: 'CORS Anywhere', url: (target) => `https://corsproxy.io/?${encodeURIComponent(target)}` },
+            { name: 'ThingProxy', url: (target) => `https://thingproxy.freeboard.io/fetch/${target}` },
+        ];
+
+        async function fetchUrl() {
+            const url = document.getElementById('urlInput').value.trim();
+            if (!url) {
+                showToast('请输入URL地址', 'error');
+                return;
+            }
+            
+            try {
+                new URL(url);
+            } catch {
+                showToast('请输入有效的URL地址', 'error');
+                return;
+            }
+            
+            const proxyStatus = document.getElementById('proxyStatus');
+            proxyStatus.innerHTML = '正在尝试抓取网页...';
+            
+            for (let i = 0; i < corsProxies.length; i++) {
+                const proxy = corsProxies[i];
+                proxyStatus.innerHTML = `正在尝试代理 ${i + 1}/${corsProxies.length}: ${proxy.name}...`;
+                
+                try {
+                    const proxyUrl = proxy.url(url);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 10000);
+                    
+                    const response = await fetch(proxyUrl, { 
+                        signal: controller.signal,
+                        headers: {
+                            'Origin': window.location.origin
+                        }
+                    });
+                    clearTimeout(timeoutId);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+                    
+                    const html = await response.text();
+                    
+                    if (html && html.length > 100) {
+                        projectData.html = html;
+                        projectData.originalHtml = html;
+                        
+                        extractResources(html, url);
+                        
+                        saveHistory('抓取网页: ' + url);
+                        showOperations();
+                        autoSaveToLocal();
+                        proxyStatus.innerHTML = `<span style="color: var(--success);">✓ 抓取成功！使用代理: ${proxy.name}</span>`;
+                        return;
+                    }
+                } catch (error) {
+                    console.log(`${proxy.name} 失败:`, error.message);
+                    continue;
+                }
+            }
+            
+            proxyStatus.innerHTML = `<span style="color: var(--error);">✗ 所有代理都失败了，请使用其他方式</span>`;
+            showToast('抓取失败，请尝试粘贴代码或上传文件方式', 'error');
+            
+            showCorsHelpModal();
+        }
+        
+        function openCorsProxyHelp() {
+            showCorsHelpModal();
+        }
+        
+        function showCorsHelpModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.id = 'corsHelpModal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 700px;">
+                    <div class="modal-header">
+                        <h3>跨域问题解决方案</h3>
+                        <button class="modal-close" onclick="closeCorsHelpModal()">&times;</button>
+                    </div>
+                    <div style="line-height: 1.8;">
+                        <h4 style="margin: 16px 0 8px; color: var(--primary);">方案一：使用浏览器扩展（推荐）</h4>
+                        <p style="margin-bottom: 12px;">安装 CORS Unblock 或 Allow CORS 扩展，开启后即可直接抓取：</p>
+                        <ol style="margin-left: 20px; margin-bottom: 16px;">
+                            <li>Chrome 商店搜索 "CORS Unblock"</li>
+                            <li>安装后点击扩展图标开启</li>
+                            <li>返回工具重新抓取</li>
+                        </ol>
+                        
+                        <h4 style="margin: 16px 0 8px; color: var(--primary);">方案二：使用剪贴板方式</h4>
+                        <p style="margin-bottom: 12px;">手动复制网页源代码粘贴到工具中：</p>
+                        <ol style="margin-left: 20px; margin-bottom: 16px;">
+                            <li>在目标网页按 F12 打开开发者工具</li>
+                            <li>切换到 Elements/元素 标签</li>
+                            <li>右键 &lt;html&gt; 标签 → Copy → Copy outerHTML</li>
+                            <li>切换到"粘贴代码"标签页粘贴</li>
+                        </ol>
+                        
+                        <h4 style="margin: 16px 0 8px; color: var(--primary);">方案三：使用 curl 命令</h4>
+                        <p style="margin-bottom: 12px;">在终端执行以下命令获取网页源码：</p>
+                        <pre style="background: #f5f5f5; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px;">curl -L "目标网址" -o page.html</pre>
+                        
+                        <h4 style="margin: 16px 0 8px; color: var(--primary);">方案四：使用本地书签工具（推荐）</h4>
+                        <p style="margin-bottom: 12px;">拖拽下方按钮到书签栏，在目标网页点击即可自动抓取：</p>
+                        <div style="background: #f5f5f5; padding: 12px; border-radius: 4px; margin-bottom: 16px;">
+                            <a href="javascript:(function(){var html=document.documentElement.outerHTML;var blob=new Blob([html],{type:'text/html'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=document.title.replace(/[^\w\u4e00-\u9fa5]/g,'_')+'.html';a.click();URL.revokeObjectURL(url);alert('网页源码已保存到下载文件夹！');})();" 
+                               style="display: inline-block; padding: 8px 16px; background: var(--primary); color: white; border-radius: 4px; text-decoration: none; cursor: move;"
+                               onclick="event.preventDefault(); showToast('请拖拽此按钮到浏览器书签栏', 'info');"
+                               title="拖拽我到书签栏">
+                                📥 保存网页源码
+                            </a>
+                            <span style="margin-left: 12px; font-size: 12px; color: #666;">← 拖拽到书签栏</span>
+                        </div>
+                        
+                        <h4 style="margin: 16px 0 8px; color: var(--primary);">方案五：使用本地Python代理</h4>
+                        <p style="margin-bottom: 12px;">创建一个本地代理服务器来抓取网页：</p>
+                        <pre style="background: #f5f5f5; padding: 12px; border-radius: 4px; overflow-x: auto; font-size: 12px; margin-bottom: 12px;"># 保存为 proxy.py 并运行
+from http.server import HTTPServer, BaseHTTPRequestHandler
+import urllib.request
+import ssl
+
+class ProxyHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = self.path[1:]  # 去掉开头的 /
+        try:
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            with urllib.request.urlopen(url, context=ctx, timeout=10) as resp:
+                content = resp.read()
+                self.send_response(200)
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                self.wfile.write(content)
+        except Exception as e:
+            self.send_response(500)
+            self.end_headers()
+            self.wfile.write(str(e).encode())
+
+HTTPServer(('localhost', 8081), ProxyHandler).serve_forever()
+# 然后在工具中使用: http://localhost:8081/目标网址</pre>
+                        <button class="btn btn-secondary" onclick="downloadProxyScript()">下载 proxy.py</button>
+                        
+                        <h4 style="margin: 24px 0 8px; color: var(--primary);">方案六：上传本地文件</h4>
+                        <p style="margin-bottom: 12px;">如果已有网页文件，直接拖拽上传 HTML、CSS、JS 文件即可。</p>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function downloadProxyScript() {
+            const script = `from http.server import HTTPServer, BaseHTTPRequestHandler
+import urllib.request
+import ssl
+
+class ProxyHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        url = self.path[1:]  # 去掉开头的 /
+        try:
+            ctx = ssl.create_default_context()
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
+            req = urllib.request.Request(url, headers=headers)
+            with urllib.request.urlopen(req, context=ctx, timeout=10) as resp:
+                content = resp.read()
+                self.send_response(200)
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.send_header('Content-Type', resp.headers.get('Content-Type', 'text/html'))
+                self.end_headers()
+                self.wfile.write(content)
+        except Exception as e:
+            self.send_response(500)
+            self.end_headers()
+            self.wfile.write(str(e).encode())
+    
+    def log_message(self, format, *args):
+        print(f"[代理] {args[0]}")
+
+if __name__ == '__main__':
+    port = 8081
+    print(f"启动本地代理服务器，端口: {port}")
+    print(f"使用方法: 在工具中输入 http://localhost:{port}/目标网址")
+    print(f"示例: http://localhost:{port}/https://example.com")
+    print("按 Ctrl+C 停止服务器")
+    HTTPServer(('localhost', port), ProxyHandler).serve_forever()`;
+            
+            const blob = new Blob([script], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'proxy.py';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('proxy.py 已下载', 'success');
+        }
+        
+        function useBookmarklet() {
+            const code = `javascript:(function(){
+                var html = document.documentElement.outerHTML;
+                var blob = new Blob([html], {type: 'text/html'});
+                var url = URL.createObjectURL(blob);
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = document.title.replace(/[^\\w\\u4e00-\\u9fa5]/g, '_') + '.html';
+                a.click();
+                URL.revokeObjectURL(url);
+                alert('网页源码已保存！');
+            })();`;
+            
+            navigator.clipboard.writeText(code).then(() => {
+                showToast('书签代码已复制，请创建新书签粘贴到地址栏', 'success');
+            });
+        }
+        
+        function closeCorsHelpModal() {
+            const modal = document.getElementById('corsHelpModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+        
+        function useClipboardMethod() {
+            document.querySelector('[data-tab="paste"]').click();
+            showToast('已切换到粘贴代码模式', 'info');
+            
+            setTimeout(() => {
+                const htmlInput = document.getElementById('htmlInput');
+                htmlInput.placeholder = `请在此粘贴网页源代码...
+
+操作步骤：
+1. 在目标网页按 F12 打开开发者工具
+2. 切换到 Elements/元素 标签
+3. 右键 <html> 标签 → Copy → Copy outerHTML
+4. 返回此处粘贴 (Ctrl+V)`;
+                htmlInput.focus();
+            }, 100);
+        }
+        
+        function extractResources(html, baseUrl) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            let cssContent = '';
+            let jsContent = '';
+            
+            doc.querySelectorAll('style').forEach(style => {
+                cssContent += style.textContent + '\n';
+            });
+            
+            doc.querySelectorAll('script:not([src])').forEach(script => {
+                jsContent += script.textContent + '\n';
+            });
+            
+            projectData.css = cssContent;
+            projectData.js = jsContent;
+            projectData.originalCss = cssContent;
+            projectData.originalJs = jsContent;
+            
+            projectData.resources = extractExternalResources(doc, baseUrl);
+        }
+        
+        function extractExternalResources(doc, baseUrl) {
+            const resources = [];
+            const base = new URL(baseUrl);
+            
+            doc.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+                const href = link.getAttribute('href');
+                if (href) {
+                    try {
+                        const fullUrl = new URL(href, base).href;
+                        resources.push({ type: 'css', url: fullUrl, tag: 'link' });
+                    } catch (e) {}
+                }
+            });
+            
+            doc.querySelectorAll('script[src]').forEach(script => {
+                const src = script.getAttribute('src');
+                if (src) {
+                    try {
+                        const fullUrl = new URL(src, base).href;
+                        resources.push({ type: 'js', url: fullUrl, tag: 'script' });
+                    } catch (e) {}
+                }
+            });
+            
+            doc.querySelectorAll('img[src]').forEach(img => {
+                const src = img.getAttribute('src');
+                if (src && !src.startsWith('data:')) {
+                    try {
+                        const fullUrl = new URL(src, base).href;
+                        resources.push({ type: 'img', url: fullUrl, tag: 'img' });
+                    } catch (e) {}
+                }
+            });
+            
+            doc.querySelectorAll('source[src], video[src], audio[src]').forEach(el => {
+                const src = el.getAttribute('src');
+                if (src && !src.startsWith('data:')) {
+                    try {
+                        const fullUrl = new URL(src, base).href;
+                        resources.push({ type: 'media', url: fullUrl, tag: el.tagName });
+                    } catch (e) {}
+                }
+            });
+            
+            doc.querySelectorAll('[style*="url("]').forEach(el => {
+                const style = el.getAttribute('style');
+                const urlMatch = style.match(/url\(['"]?([^'")\s]+)['"]?\)/g);
+                if (urlMatch) {
+                    urlMatch.forEach(match => {
+                        const url = match.replace(/url\(['"]?|['"]?\)/g, '');
+                        if (!url.startsWith('data:')) {
+                            try {
+                                const fullUrl = new URL(url, base).href;
+                                resources.push({ type: 'bgimg', url: fullUrl, tag: 'style' });
+                            } catch (e) {}
+                        }
+                    });
+                }
+            });
+            
+            const uniqueResources = [];
+            const seenUrls = new Set();
+            resources.forEach(r => {
+                if (!seenUrls.has(r.url)) {
+                    seenUrls.add(r.url);
+                    uniqueResources.push(r);
+                }
+            });
+            
+            return uniqueResources;
+        }
+        
+        async function downloadAllResources() {
+            if (!projectData.resources || projectData.resources.length === 0) {
+                showToast('没有找到外部资源', 'warning');
+                return;
+            }
+            
+            showToast(`正在下载 ${projectData.resources.length} 个资源...`, 'info');
+            
+            let downloaded = 0;
+            let failed = 0;
+            
+            for (let i = 0; i < projectData.resources.length; i++) {
+                const resource = projectData.resources[i];
+                const status = document.getElementById('proxyStatus');
+                if (status) {
+                    status.innerHTML = `下载资源 ${i + 1}/${projectData.resources.length}: ${resource.url.substring(0, 50)}...`;
+                }
+                
+                try {
+                    const content = await fetchResource(resource.url);
+                    if (content) {
+                        const filename = getFilenameFromUrl(resource.url, resource.type);
+                        if (content.data instanceof Blob) {
+                            downloadBlob(content.data, filename);
+                        } else {
+                            const blob = new Blob([content.data], { type: 'text/plain' });
+                            downloadBlob(blob, filename);
+                        }
+                        downloaded++;
+                        await new Promise(r => setTimeout(r, 300));
+                    } else {
+                        failed++;
+                    }
+                } catch (e) {
+                    console.error('下载失败:', resource.url, e);
+                    failed++;
+                }
+            }
+            
+            showToast(`下载完成：成功 ${downloaded} 个，失败 ${failed} 个`, downloaded > 0 ? 'success' : 'error');
+        }
+        
+        async function fetchResource(url) {
+            const proxyUrls = [
+                (target) => `https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`,
+                (target) => `https://corsproxy.io/?${encodeURIComponent(target)}`,
+            ];
+            
+            for (const getProxyUrl of proxyUrls) {
+                try {
+                    const proxyUrl = getProxyUrl(url);
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 15000);
+                    
+                    const response = await fetch(proxyUrl, { signal: controller.signal });
+                    clearTimeout(timeoutId);
+                    
+                    if (!response.ok) continue;
+                    
+                    const contentType = response.headers.get('content-type') || '';
+                    
+                    if (contentType.includes('image') || contentType.includes('font') || contentType.includes('audio') || contentType.includes('video')) {
+                        const blob = await response.blob();
+                        return { data: blob, type: contentType };
+                    } else {
+                        const text = await response.text();
+                        return { data: text, type: contentType };
+                    }
+                } catch (e) {
+                    continue;
+                }
+            }
+            
+            return null;
+        }
+        
+        function getFilenameFromUrl(url, type) {
+            try {
+                const urlObj = new URL(url);
+                let filename = urlObj.pathname.split('/').pop();
+                
+                if (!filename || filename === '') {
+                    const hash = url.hashCode ? url.hashCode() : Math.random().toString(36).substr(2, 9);
+                    const ext = { css: 'css', js: 'js', img: 'png', media: 'mp4', bgimg: 'png' }[type] || 'bin';
+                    filename = `resource_${hash}.${ext}`;
+                }
+                
+                filename = filename.replace(/[^a-zA-Z0-9\u4e00-\u9fa5._-]/g, '_');
+                return filename;
+            } catch (e) {
+                return `resource_${Date.now()}`;
+            }
+        }
+        
+        function downloadBlob(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+        
+        function showResourceList() {
+            if (!projectData.resources || projectData.resources.length === 0) {
+                showToast('没有找到外部资源', 'warning');
+                return;
+            }
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal show';
+            modal.id = 'resourceModal';
+            
+            let resourceHtml = projectData.resources.map((r, i) => `
+                <div style="padding: 8px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <span style="background: ${r.type === 'css' ? '#2196F3' : r.type === 'js' ? '#FF9800' : r.type === 'img' ? '#4CAF50' : '#9C27B0'}; color: white; padding: 2px 8px; border-radius: 4px; font-size: 11px; margin-right: 8px;">${r.type.toUpperCase()}</span>
+                        <span style="font-size: 12px; word-break: break-all;">${r.url}</span>
+                    </div>
+                </div>
+            `).join('');
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 800px;">
+                    <div class="modal-header">
+                        <h3>外部资源列表 (${projectData.resources.length}个)</h3>
+                        <button class="modal-close" onclick="closeResourceModal()">&times;</button>
+                    </div>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        ${resourceHtml}
+                    </div>
+                    <div style="margin-top: 16px; display: flex; gap: 12px;">
+                        <button class="btn btn-primary" onclick="downloadAllResources(); closeResourceModal();">下载全部资源</button>
+                        <button class="btn btn-secondary" onclick="embedResourcesInline()">内嵌资源到HTML</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        
+        function closeResourceModal() {
+            const modal = document.getElementById('resourceModal');
+            if (modal) modal.remove();
+        }
+        
+        async function embedResourcesInline() {
+            showToast('正在内嵌资源...', 'info');
+            closeResourceModal();
+            
+            let html = projectData.html;
+            const base = projectData.originalUrl || '';
+            
+            const cssLinks = html.match(/<link[^>]*rel=["']stylesheet["'][^>]*>/gi) || [];
+            for (const link of cssLinks) {
+                const hrefMatch = link.match(/href=["']([^"']+)["']/i);
+                if (hrefMatch) {
+                    const href = hrefMatch[1];
+                    try {
+                        const fullUrl = base ? new URL(href, base).href : href;
+                        const content = await fetchResource(fullUrl);
+                        if (content && content.data) {
+                            const styleTag = `<style>\n/* 来源: ${fullUrl} */\n${content.data}\n</style>`;
+                            html = html.replace(link, styleTag);
+                        }
+                    } catch (e) {}
+                }
+            }
+            
+            const jsLinks = html.match(/<script[^>]*src=["'][^"']+["'][^>]*><\/script>/gi) || [];
+            for (const script of jsLinks) {
+                const srcMatch = script.match(/src=["']([^"']+)["']/i);
+                if (srcMatch) {
+                    const src = srcMatch[1];
+                    try {
+                        const fullUrl = base ? new URL(src, base).href : src;
+                        const content = await fetchResource(fullUrl);
+                        if (content && content.data) {
+                            const scriptTag = `<script>\n// 来源: ${fullUrl}\n${content.data}\n<\/script>`;
+                            html = html.replace(script, scriptTag);
+                        }
+                    } catch (e) {}
+                }
+            }
+            
+            projectData.html = html;
+            updateCodeEditors();
+            updatePreviews();
+            showToast('资源内嵌完成', 'success');
+        }
+        
+        function parseHtml() {
+            const html = document.getElementById('htmlInput').value.trim();
+            if (!html) {
+                showToast('请粘贴HTML代码', 'error');
+                return;
+            }
+            
+            projectData.html = html;
+            projectData.originalHtml = html;
+            
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            let cssContent = '';
+            let jsContent = '';
+            
+            doc.querySelectorAll('style').forEach(style => {
+                cssContent += style.textContent + '\n';
+            });
+            
+            doc.querySelectorAll('script:not([src])').forEach(script => {
+                jsContent += script.textContent + '\n';
+            });
+            
+            projectData.css = cssContent;
+            projectData.js = jsContent;
+            projectData.originalCss = cssContent;
+            projectData.originalJs = jsContent;
+            
+            saveHistory('粘贴代码');
+            showOperations();
+            showToast('代码解析成功', 'success');
+        }
+        
+        function loadSample() {
+            const sampleHtml = `<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>示例页面</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        nav {
+            background: #333;
+            padding: 15px;
+        }
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            padding: 40px 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        .card h3 {
+            margin: 15px 0 10px;
+        }
+        .card p {
+            color: #666;
+            line-height: 1.6;
+        }
+        footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>示例网站标题</h1>
+        <p>这是一个PC端网页示例</p>
+    </header>
+    <nav>
+        <ul>
+            <li><a href="#">首页</a></li>
+            <li><a href="#">产品</a></li>
+            <li><a href="#">服务</a></li>
+            <li><a href="#">关于我们</a></li>
+            <li><a href="#">联系方式</a></li>
+        </ul>
+    </nav>
+    <div class="container">
+        <div class="content">
+            <div class="card">
+                <img src="https://via.placeholder.com/300x200" alt="图片1">
+                <h3>卡片标题一</h3>
+                <p>这是卡片的描述内容，展示了一些示例文本信息。</p>
+            </div>
+            <div class="card">
+                <img src="https://via.placeholder.com/300x200" alt="图片2">
+                <h3>卡片标题二</h3>
+                <p>这是卡片的描述内容，展示了一些示例文本信息。</p>
+            </div>
+            <div class="card">
+                <img src="https://via.placeholder.com/300x200" alt="图片3">
+                <h3>卡片标题三</h3>
+                <p>这是卡片的描述内容，展示了一些示例文本信息。</p>
+            </div>
+        </div>
+    </div>
+    <footer>
+        <p>&copy; 2024 示例网站 版权所有</p>
+    </footer>
+</body>
+</html>`;
+            document.getElementById('htmlInput').value = sampleHtml;
+            showToast('已加载示例代码', 'success');
+        }
+        
+        function showOperations(skipAutoSave = false) {
+            document.getElementById('operationsCard').style.display = 'block';
+            document.getElementById('previewCard').style.display = 'block';
+            document.getElementById('codeCard').style.display = 'block';
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            if (!skipAutoSave) {
+                saveToLocalStorage();
+            }
+        }
+        
+        function autoSaveToLocal() {
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+            const fullHtml = buildFullHtml(projectData.html, projectData.css, projectData.js || '');
+            
+            localStorage.setItem('pc2mobile_lastHtml', fullHtml);
+            localStorage.setItem('pc2mobile_lastTime', timestamp);
+            
+            const blob = new Blob([fullHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `抓取网页_${timestamp}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showToast('网页源码已自动保存到下载文件夹', 'success');
+        }
+        
+        function saveToLocalStorage() {
+            const data = {
+                html: projectData.html,
+                css: projectData.css,
+                js: projectData.js,
+                originalHtml: projectData.originalHtml,
+                originalCss: projectData.originalCss,
+                originalJs: projectData.originalJs,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('pc2mobile_project', JSON.stringify(data));
+        }
+        
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('pc2mobile_project');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    projectData.html = data.html || '';
+                    projectData.css = data.css || '';
+                    projectData.js = data.js || '';
+                    projectData.originalHtml = data.originalHtml || '';
+                    projectData.originalCss = data.originalCss || '';
+                    projectData.originalJs = data.originalJs || '';
+                    
+                    if (projectData.html) {
+                        showOperations(true);
+                        showToast('已恢复上次的工作', 'success');
+                    }
+                } catch (e) {
+                    console.error('加载本地存储失败:', e);
+                }
+            }
+        }
+        
+        function updateCodeEditors() {
+            document.getElementById('htmlCode').value = projectData.html;
+            document.getElementById('cssCode').value = projectData.css;
+            document.getElementById('jsCode').value = projectData.js;
+        }
+        
+        function updatePreviews() {
+            const fullHtml = buildFullHtml(projectData.html, projectData.css, projectData.js);
+            
+            const pcBlob = new Blob([fullHtml], { type: 'text/html' });
+            const pcUrl = URL.createObjectURL(pcBlob);
+            document.getElementById('pcPreview').src = pcUrl;
+            
+            const mobileBlob = new Blob([fullHtml], { type: 'text/html' });
+            const mobileUrl = URL.createObjectURL(mobileBlob);
+            document.getElementById('mobilePreview').src = mobileUrl;
+        }
+        
+        function buildFullHtml(html, css, js) {
+            let result = html;
+            
+            if (css) {
+                const styleTag = `<style>\n${css}\n</style>`;
+                if (result.includes('</head>')) {
+                    result = result.replace('</head>', styleTag + '\n</head>');
+                } else if (result.includes('<body>')) {
+                    result = result.replace('<body>', styleTag + '\n<body>');
+                } else {
+                    result = styleTag + '\n' + result;
+                }
+            }
+            
+            if (js) {
+                const scriptTag = `<script>\n${js}\n<\/script>`;
+                if (result.includes('</body>')) {
+                    result = result.replace('</body>', scriptTag + '\n</body>');
+                } else {
+                    result = result + '\n' + scriptTag;
+                }
+            }
+            
+            return result;
+        }
+        
+        function optimizeCode() {
+            if (!projectData.html) {
+                showToast('请先加载网页', 'error');
+                return;
+            }
+            
+            showToast('正在优化代码...', 'info');
+            
+            saveHistory('优化前');
+            
+            const beforeStats = {
+                htmlSize: projectData.html.length,
+                cssSize: projectData.css.length,
+                jsSize: projectData.js.length
+            };
+            
+            projectData.html = optimizeHtml(projectData.html);
+            projectData.css = optimizeCss(projectData.css);
+            projectData.js = optimizeJs(projectData.js);
+            
+            const afterStats = {
+                htmlSize: projectData.html.length,
+                cssSize: projectData.css.length,
+                jsSize: projectData.js.length
+            };
+            
+            const savedBytes = (beforeStats.htmlSize - afterStats.htmlSize) + 
+                              (beforeStats.cssSize - afterStats.cssSize) + 
+                              (beforeStats.jsSize - afterStats.jsSize);
+            const savedPercent = ((savedBytes / (beforeStats.htmlSize + beforeStats.cssSize + beforeStats.jsSize)) * 100).toFixed(1);
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            showToast(`优化完成！减少 ${savedBytes} 字节 (${savedPercent}%)`, 'success');
+        }
+        
+        function optimizeHtml(html) {
+            let result = html;
+            
+            result = result.replace(/<!--[\s\S]*?-->/g, '');
+            
+            result = result.replace(/<script[^>]*src=["'][^"']*(google-analytics|googletagmanager|facebook\.net|analytics|tracking|adsense|doubleclick)[^"']*["'][^>]*><\/script>/gi, '');
+            result = result.replace(/<script[^>]*>([\s\S]*?(google-analytics|googletagmanager|facebook|analytics|tracking|gtag|ga\(|_gaq)[\s\S]*?)<\/script>/gi, '');
+            result = result.replace(/<script[^>]*>\s*<\/script>/gi, '');
+            
+            result = result.replace(/<link[^>]*href=["'][^"']*(fonts\.googleapis|fonts\.gstatic|googleapis\.com\/css)[^"']*["'][^>]*>/gi, '');
+            
+            result = result.replace(/<meta[^>]*(viewport|charset|description|keywords|author|robots|generator|theme-color)[^>]*>/gi, function(match) {
+                if (match.includes('viewport') || match.includes('charset')) {
+                    return match;
+                }
+                return '';
+            });
+            
+            result = result.replace(/<style[^>]*>\s*<\/style>/gi, '');
+            
+            result = result.replace(/\s+class\s*=\s*["']\s*["']/gi, '');
+            result = result.replace(/\s+id\s*=\s*["']\s*["']/gi, '');
+            result = result.replace(/\s+style\s*=\s*["']\s*["']/gi, '');
+            result = result.replace(/\s+data-[^=]+=["'][^"']*["']/gi, function(match) {
+                if (match.includes('data-src') || match.includes('data-href')) {
+                    return match;
+                }
+                return '';
+            });
+            
+            result = result.replace(/<noscript[^>]*>[\s\S]*?<\/noscript>/gi, '');
+            result = result.replace(/<iframe[^>]*src=["'][^"']*(facebook|twitter|youtube|ads|analytics)[^"']*["'][^>]*>[\s\S]*?<\/iframe>/gi, '');
+            
+            result = result.replace(/<!--[\s\S]*?-->/g, '');
+            
+            result = result.replace(/\n\s*\n\s*\n/g, '\n\n');
+            result = result.replace(/[ \t]+/g, ' ');
+            result = result.replace(/>\s+</g, '>\n<');
+            
+            return result.trim();
+        }
+        
+        function optimizeCss(css) {
+            if (!css) return css;
+            
+            let result = css;
+            
+            result = result.replace(/\/\*[\s\S]*?\*\//g, '');
+            
+            result = result.replace(/@import\s+url\([^)]+\);?/gi, '');
+            
+            result = result.replace(/font-face\s*\{[^}]*\}/gi, function(match) {
+                if (match.includes('woff') || match.includes('woff2') || match.includes('ttf')) {
+                    return '';
+                }
+                return match;
+            });
+            
+            result = result.replace(/\{[^}]*}/g, function(match) {
+                if (match.match(/^\{\s*\}$/)) {
+                    return '';
+                }
+                return match;
+            });
+            
+            result = result.replace(/-webkit-[^;:]+:[^;]+;/gi, function(match) {
+                const standard = match.replace('-webkit-', '');
+                if (result.includes(standard)) {
+                    return '';
+                }
+                return match;
+            });
+            result = result.replace(/-moz-[^;:]+:[^;]+;/gi, function(match) {
+                const standard = match.replace('-moz-', '');
+                if (result.includes(standard)) {
+                    return '';
+                }
+                return match;
+            });
+            result = result.replace(/-ms-[^;:]+:[^;]+;/gi, function(match) {
+                const standard = match.replace('-ms-', '');
+                if (result.includes(standard)) {
+                    return '';
+                }
+                return match;
+            });
+            result = result.replace(/-o-[^;:]+:[^;]+;/gi, function(match) {
+                const standard = match.replace('-o-', '');
+                if (result.includes(standard)) {
+                    return '';
+                }
+                return match;
+            });
+            
+            result = result.replace(/@media\s+print\s*\{[^}]*\}/gi, '');
+            
+            result = result.replace(/\s+/g, ' ');
+            result = result.replace(/\s*{\s*/g, '{\n  ');
+            result = result.replace(/;\s*/g, ';\n  ');
+            result = result.replace(/\s*}\s*/g, '\n}\n');
+            result = result.replace(/\s*,\s*/g, ',\n');
+            result = result.replace(/\n\s*\n/g, '\n');
+            result = result.replace(/  \n}/g, '}');
+            
+            return result.trim();
+        }
+        
+        function optimizeJs(js) {
+            if (!js) return js;
+            
+            let result = js;
+            
+            result = result.replace(/\/\/.*$/gm, '');
+            result = result.replace(/\/\*[\s\S]*?\*\//g, '');
+            
+            result = result.replace(/console\.(log|debug|info|warn|error|trace)\s*\([^)]*\)\s*;?/gi, '');
+            result = result.replace(/console\.(log|debug|info|warn|error|trace)\s*\([\s\S]*?\)\s*;?/gi, function(match) {
+                let depth = 0;
+                let end = 0;
+                for (let i = match.indexOf('('); i < match.length; i++) {
+                    if (match[i] === '(') depth++;
+                    if (match[i] === ')') depth--;
+                    if (depth === 0) {
+                        end = i + 1;
+                        break;
+                    }
+                }
+                return '';
+            });
+            
+            result = result.replace(/debugger\s*;?/gi, '');
+            result = result.replace(/alert\s*\([^)]*\)\s*;?/gi, '');
+            
+            result = result.replace(/var\s+([^;=]+)\s*=\s*(undefined|null)\s*;/gi, '');
+            result = result.replace(/var\s+([^;=]+)\s*;/gi, '');
+            
+            result = result.replace(/ga\s*\([^)]*\)\s*;?/gi, '');
+            result = result.replace(/gtag\s*\([^)]*\)\s*;?/gi, '');
+            result = result.replace(/_gaq\.push\s*\([^)]*\)\s*;?/gi, '');
+            result = result.replace(/fbq\s*\([^)]*\)\s*;?/gi, '');
+            result = result.replace(/dataLayer\.push\s*\([^)]*\)\s*;?/gi, '');
+            
+            result = result.replace(/\n\s*\n\s*\n/g, '\n\n');
+            result = result.replace(/^\s+/gm, '');
+            
+            return result.trim();
+        }
+        
+        function showPathReplace() {
+            const panel = document.getElementById('pathReplacePanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function replacePaths() {
+            const oldPath = document.getElementById('oldPath').value.trim();
+            const newPath = document.getElementById('newPath').value.trim();
+            
+            if (!oldPath) {
+                showToast('请输入旧路径', 'error');
+                return;
+            }
+            
+            saveHistory('路径替换前');
+            
+            const escapedOldPath = oldPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const regex = new RegExp(escapedOldPath, 'g');
+            
+            projectData.html = projectData.html.replace(regex, newPath);
+            projectData.css = projectData.css.replace(regex, newPath);
+            projectData.js = projectData.js.replace(regex, newPath);
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            showToast('路径替换完成', 'success');
+            document.getElementById('pathReplacePanel').style.display = 'none';
+        }
+        
+        function autoReplacePaths() {
+            saveHistory('自动路径替换前');
+            
+            const urlRegex = /https?:\/\/[^\s"'<>]+/g;
+            
+            const htmlUrls = projectData.html.match(urlRegex) || [];
+            const cssUrls = projectData.css.match(urlRegex) || [];
+            const jsUrls = projectData.js.match(urlRegex) || [];
+            
+            const allUrls = [...new Set([...htmlUrls, ...cssUrls, ...jsUrls])];
+            
+            allUrls.forEach(url => {
+                if (url.includes('.css') || url.includes('.js') || url.includes('.jpg') || 
+                    url.includes('.png') || url.includes('.gif') || url.includes('.svg') ||
+                    url.includes('.woff') || url.includes('.ttf')) {
+                    const fileName = url.split('/').pop().split('?')[0];
+                    const escapedUrl = url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                    const regex = new RegExp(escapedUrl, 'g');
+                    
+                    projectData.html = projectData.html.replace(regex, './' + fileName);
+                    projectData.css = projectData.css.replace(regex, './' + fileName);
+                    projectData.js = projectData.js.replace(regex, './' + fileName);
+                }
+            });
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            showToast('自动替换完成，共处理 ' + allUrls.length + ' 个外部路径', 'success');
+        }
+        
+        function resetToHistory() {
+            if (historyStack.length < 2) {
+                showToast('没有可回溯的历史记录', 'warning');
+                return;
+            }
+            
+            historyStack.pop();
+            const previousState = historyStack[historyStack.length - 1];
+            
+            projectData.html = previousState.html;
+            projectData.css = previousState.css;
+            projectData.js = previousState.js;
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            showToast('已重置到上一步状态', 'success');
+        }
+        
+        function showConvertOptions() {
+            const panel = document.getElementById('convertPanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        function selectStyle(styleId) {
+            currentStyle = styleId;
+            document.querySelectorAll('.style-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.querySelector(`.style-card[data-style="${styleId}"]`).classList.add('selected');
+        }
+        
+        function convertToMobile() {
+            if (!projectData.html) {
+                showToast('请先加载网页', 'error');
+                return;
+            }
+            
+            showToast('正在转换为移动端适配...', 'info');
+            
+            saveHistory('移动端转换前');
+            
+            const mobileCss = generateMobileCss(currentStyle);
+            
+            projectData.css = projectData.css + '\n' + mobileCss;
+            
+            projectData.html = addViewportMeta(projectData.html);
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            showToast('移动端适配转换完成', 'success');
+            document.getElementById('convertPanel').style.display = 'none';
+        }
+        
+        function addViewportMeta(html) {
+            const viewportMeta = '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">';
+            
+            if (html.includes('viewport')) {
+                return html;
+            }
+            
+            if (html.includes('<head>')) {
+                return html.replace('<head>', '<head>\n    ' + viewportMeta);
+            } else if (html.includes('<html>')) {
+                return html.replace('<html>', '<html>\n<head>\n    ' + viewportMeta + '\n</head>');
+            }
+            
+            return viewportMeta + '\n' + html;
+        }
+        
+        function generateMobileCss(style) {
+            const styles = {
+                1: `
+/* ========== 移动端适配 - 基础响应式 ========== */
+@media screen and (max-width: 768px) {
+    * {
+        box-sizing: border-box;
+    }
+    
+    html {
+        font-size: 16px;
+        -webkit-text-size-adjust: 100%;
+    }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        -webkit-font-smoothing: antialiased;
+    }
+    
+    .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 15px !important;
+    }
+    
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+    
+    table {
+        width: 100%;
+        display: block;
+        overflow-x: auto;
+    }
+    
+    nav ul {
+        flex-direction: column !important;
+        gap: 10px !important;
+        padding: 10px !important;
+    }
+    
+    nav li {
+        width: 100%;
+        text-align: center;
+    }
+    
+    .content {
+        grid-template-columns: 1fr !important;
+        padding: 20px 15px !important;
+    }
+    
+    .card {
+        margin-bottom: 15px;
+    }
+    
+    header {
+        padding: 20px 15px !important;
+    }
+    
+    header h1 {
+        font-size: 24px !important;
+    }
+    
+    header p {
+        font-size: 14px !important;
+    }
+    
+    footer {
+        padding: 15px !important;
+    }
+    
+    input, select, textarea, button {
+        font-size: 16px !important;
+    }
+    
+    a {
+        display: inline-block;
+        padding: 8px 0;
+    }
+}`,
+                2: `
+/* ========== 移动端适配 - REM布局 ========== */
+html {
+    font-size: calc(100vw / 37.5);
+}
+
+@media screen and (min-width: 750px) {
+    html {
+        font-size: 20px;
+    }
+}
+
+@media screen and (max-width: 768px) {
+    * {
+        box-sizing: border-box;
+    }
+    
+    body {
+        margin: 0;
+        padding: 0;
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+    
+    .container {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 0.75rem !important;
+    }
+    
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+    
+    nav ul {
+        flex-direction: column !important;
+        gap: 0.625rem !important;
+        padding: 0.625rem !important;
+    }
+    
+    .content {
+        grid-template-columns: 1fr !important;
+        gap: 1rem !important;
+        padding: 1.25rem 0.75rem !important;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+        padding: 1rem !important;
+    }
+    
+    .card img {
+        height: auto !important;
+        min-height: 10rem;
+    }
+    
+    header {
+        padding: 1.5rem 1rem !important;
+    }
+    
+    header h1 {
+        font-size: 1.5rem !important;
+    }
+    
+    header p {
+        font-size: 0.875rem !important;
+    }
+    
+    h1 { font-size: 1.5rem !important; }
+    h2 { font-size: 1.25rem !important; }
+    h3 { font-size: 1.125rem !important; }
+    h4 { font-size: 1rem !important; }
+}`,
+                3: `
+/* ========== 移动端适配 - 移动优先 ========== */
+* {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    background: #fff;
+}
+
+.container {
+    width: 100%;
+    padding: 0 15px;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+}
+
+nav {
+    padding: 10px 15px !important;
+}
+
+nav ul {
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 0 !important;
+}
+
+nav li {
+    width: 100%;
+}
+
+nav a {
+    display: block;
+    padding: 12px 15px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    text-align: center;
+}
+
+.content {
+    display: block !important;
+    padding: 20px 15px !important;
+}
+
+.card {
+    margin-bottom: 20px;
+    padding: 15px !important;
+}
+
+.card img {
+    height: auto !important;
+    min-height: 150px;
+}
+
+header {
+    padding: 30px 15px !important;
+}
+
+header h1 {
+    font-size: 24px !important;
+    margin-bottom: 10px !important;
+}
+
+header p {
+    font-size: 14px !important;
+}
+
+footer {
+    padding: 20px 15px !important;
+}
+
+button, input, select, textarea {
+    font-size: 16px;
+    min-height: 44px;
+}
+
+@media screen and (min-width: 768px) {
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    nav ul {
+        flex-direction: row !important;
+        gap: 30px !important;
+    }
+    
+    .content {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    
+    header {
+        padding: 40px 20px !important;
+    }
+    
+    header h1 {
+        font-size: 32px !important;
+    }
+}`
+            };
+            
+            return styles[style] || styles[1];
+        }
+        
+        function generateMultiVersions() {
+            if (!projectData.html) {
+                showToast('请先加载网页', 'error');
+                return;
+            }
+            
+            showToast('正在生成多版本适配...', 'info');
+            
+            const versions = [];
+            
+            for (let i = 1; i <= 3; i++) {
+                const versionData = {
+                    id: i,
+                    name: ['', '基础响应式', 'REM布局', '移动优先'][i],
+                    html: addViewportMeta(JSON.parse(JSON.stringify(projectData.originalHtml))),
+                    css: projectData.originalCss + '\n' + generateMobileCss(i),
+                    js: projectData.originalJs
+                };
+                versions.push(versionData);
+            }
+            
+            const versionList = document.getElementById('versionList');
+            versionList.innerHTML = '';
+            
+            versions.forEach(version => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.marginBottom = '16px';
+                card.innerHTML = `
+                    <h4 style="margin-bottom: 12px;">版本 ${version.id}: ${version.name}</h4>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" onclick="applyVersion(${version.id})">应用此版本</button>
+                        <button class="btn btn-secondary" onclick="previewVersion(${version.id})">预览</button>
+                    </div>
+                `;
+                versionList.appendChild(card);
+            });
+            
+            window.multiVersions = versions;
+            document.getElementById('multiVersionCard').style.display = 'block';
+            
+            showToast('已生成3个版本的移动端适配', 'success');
+        }
+        
+        function applyVersion(versionId) {
+            const version = window.multiVersions.find(v => v.id === versionId);
+            if (!version) return;
+            
+            saveHistory('应用版本前');
+            
+            projectData.html = version.html;
+            projectData.css = version.css;
+            projectData.js = version.js;
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            showToast(`已应用版本 ${versionId}: ${version.name}`, 'success');
+        }
+        
+        function previewVersion(versionId) {
+            const version = window.multiVersions.find(v => v.id === versionId);
+            if (!version) return;
+            
+            const fullHtml = buildFullHtml(version.html, version.css, version.js);
+            const blob = new Blob([fullHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            
+            window.open(url, '_blank');
+        }
+        
+        function showDiff() {
+            if (!projectData.html || !projectData.originalHtml) {
+                showToast('请先加载并修改网页', 'error');
+                return;
+            }
+            
+            document.getElementById('diffCard').style.display = 'block';
+            
+            const originalHtml = projectData.originalHtml;
+            const modifiedHtml = projectData.html;
+            
+            const diff1 = generateDiff(originalHtml, modifiedHtml);
+            const diff2 = generateDiff(modifiedHtml, originalHtml, true);
+            
+            document.getElementById('originalCode').innerHTML = diff1;
+            document.getElementById('modifiedCode').innerHTML = diff2;
+            
+            document.getElementById('diffCard').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function generateDiff(oldText, newText, isModified = false) {
+            const oldLines = oldText.split('\n');
+            const newLines = newText.split('\n');
+            
+            let result = '';
+            const maxLines = Math.max(oldLines.length, newLines.length);
+            
+            for (let i = 0; i < Math.min(maxLines, 100); i++) {
+                const oldLine = oldLines[i] || '';
+                const newLine = newLines[i] || '';
+                
+                if (oldLine === newLine) {
+                    result += `<div class="diff-line">${escapeHtml(oldLine)}</div>`;
+                } else if (isModified) {
+                    result += `<div class="diff-line diff-modified">${escapeHtml(newLine)}</div>`;
+                } else {
+                    result += `<div class="diff-line diff-removed">${escapeHtml(oldLine)}</div>`;
+                }
+            }
+            
+            if (maxLines > 100) {
+                result += `<div class="diff-line" style="text-align: center; color: #999;">... 还有 ${maxLines - 100} 行 ...</div>`;
+            }
+            
+            return result;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        function saveHistory(action) {
+            historyStack.push({
+                action: action,
+                timestamp: new Date().toLocaleString(),
+                html: projectData.html,
+                css: projectData.css,
+                js: projectData.js
+            });
+            
+            if (historyStack.length > 50) {
+                historyStack.shift();
+            }
+        }
+        
+        function showHistory() {
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+            
+            if (historyStack.length === 0) {
+                historyList.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">暂无历史记录</div>';
+            } else {
+                historyStack.slice().reverse().forEach((item, index) => {
+                    const div = document.createElement('div');
+                    div.className = 'history-item';
+                    div.innerHTML = `
+                        <span>${item.action}</span>
+                        <span class="history-time">${item.timestamp}</span>
+                    `;
+                    div.onclick = () => restoreHistory(historyStack.length - 1 - index);
+                    historyList.appendChild(div);
+                });
+            }
+            
+            document.getElementById('historyModal').classList.add('show');
+        }
+        
+        function restoreHistory(index) {
+            const state = historyStack[index];
+            if (!state) return;
+            
+            projectData.html = state.html;
+            projectData.css = state.css;
+            projectData.js = state.js;
+            
+            updateCodeEditors();
+            updatePreviews();
+            
+            closeModal('historyModal');
+            showToast('已恢复到历史状态', 'success');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+        
+        function onCodeChange(type) {
+            const textarea = document.getElementById(type + 'Code');
+            projectData[type] = textarea.value;
+        }
+        
+        function applyCodeChanges() {
+            projectData.html = document.getElementById('htmlCode').value;
+            projectData.css = document.getElementById('cssCode').value;
+            projectData.js = document.getElementById('jsCode').value;
+            
+            saveHistory('手动编辑');
+            updatePreviews();
+            
+            showToast('代码已更新', 'success');
+        }
+        
+        function formatCode() {
+            const activeTab = document.querySelector('#codeTabs .tab.active');
+            const type = activeTab.dataset.tab.replace('-code', '');
+            const textarea = document.getElementById(type + 'Code');
+            
+            let code = textarea.value;
+            
+            if (type === 'css') {
+                code = formatCss(code);
+            } else if (type === 'js') {
+                code = formatJs(code);
+            } else if (type === 'html') {
+                code = formatHtml(code);
+            }
+            
+            textarea.value = code;
+            projectData[type] = code;
+            
+            showToast('代码已格式化', 'success');
+        }
+        
+        function formatCss(css) {
+            return css
+                .replace(/\{/g, ' {\n  ')
+                .replace(/;/g, ';\n  ')
+                .replace(/\}/g, '\n}\n')
+                .replace(/\n\s*\n/g, '\n')
+                .replace(/  \n}/g, '}')
+                .trim();
+        }
+        
+        function formatJs(js) {
+            return js
+                .replace(/\{/g, ' {\n  ')
+                .replace(/;/g, ';\n')
+                .replace(/\}/g, '\n}\n')
+                .replace(/\n\s*\n/g, '\n')
+                .trim();
+        }
+        
+        function formatHtml(html) {
+            let result = html;
+            const selfClosing = ['br', 'hr', 'img', 'input', 'meta', 'link'];
+            
+            result = result.replace(/></g, '>\n<');
+            
+            const lines = result.split('\n');
+            let indent = 0;
+            const formatted = lines.map(line => {
+                line = line.trim();
+                if (!line) return '';
+                
+                if (line.match(/^<\//)) {
+                    indent = Math.max(0, indent - 1);
+                }
+                
+                const result = '  '.repeat(indent) + line;
+                
+                if (line.match(/^<[^/!][^>]*[^/]>/) && !selfClosing.some(tag => line.match(new RegExp(`<${tag}`)))) {
+                    indent++;
+                }
+                
+                return result;
+            });
+            
+            return formatted.join('\n').trim();
+        }
+        
+        function downloadProject() {
+            const fullHtml = buildFullHtml(projectData.html, projectData.css, projectData.js);
+            
+            const blob = new Blob([fullHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mobile-adapted.html';
+            a.click();
+            
+            URL.revokeObjectURL(url);
+            
+            showToast('项目已下载', 'success');
+        }
+        
+        function changeMobileSize(width, height) {
+            mobileWidth = width;
+            mobileHeight = height;
+            
+            document.querySelectorAll('.screen-size-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const frame = document.getElementById('mobileFrame');
+            frame.style.width = width + 'px';
+            frame.style.height = height + 'px';
+        }
+        
+        function refreshPcPreview() {
+            updatePreviews();
+            showToast('PC端预览已刷新', 'success');
+        }
+        
+        function refreshMobilePreview() {
+            updatePreviews();
+            showToast('移动端预览已刷新', 'success');
+        }
+        
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.ctrlKey || e.metaKey) {
+                if (e.key === 'z') {
+                    e.preventDefault();
+                    resetToHistory();
+                } else if (e.key === 's') {
+                    e.preventDefault();
+                    applyCodeChanges();
+                }
+            }
+        });
+        
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('show');
+                }
+            });
+        });
+        
+        window.addEventListener('beforeunload', () => {
+            saveToLocalStorage();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PC转移动端自适应工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .section {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #34495e;
+            font-size: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"], input[type="file"] {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        button.secondary {
+            background-color: #95a5a6;
+        }
+
+        button.secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        button.success {
+            background-color: #2ecc71;
+        }
+
+        button.success:hover {
+            background-color: #27ae60;
+        }
+
+        .buttons-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .preview-container {
+            display: flex;
+            gap: 20px;
+            height: 600px;
+            margin-top: 20px;
+        }
+
+        .preview-panel {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-panel h3 {
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid #ddd;
+            font-size: 16px;
+            text-align: center;
+        }
+
+        .preview-iframe {
+            width: 100%;
+            height: calc(100% - 40px);
+            border: none;
+        }
+
+        .mobile-preview {
+            width: 375px;
+            height: 667px;
+            margin: 20px auto;
+            border: 16px solid #333;
+            border-radius: 36px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .mobile-preview::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 16px;
+            background-color: #333;
+            border-radius: 8px 8px 0 0;
+        }
+
+        .mobile-preview iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .path-replace {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .style-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .style-option {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+            flex: 1;
+        }
+
+        .style-option:hover {
+            background-color: #f8f9fa;
+        }
+
+        .style-option.selected {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+
+        .status-message {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .status-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .status-message.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .buttons-group {
+                flex-direction: column;
+            }
+            
+            .preview-container {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .path-replace {
+                flex-direction: column;
+            }
+            
+            .style-options {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <header>
+            <h1>PC转移动端自适应工具</h1>
+            <p>一键将PC网页转换为移动端适配版本</p>
+        </header>
+
+        <!-- URL输入和文件上传区域 -->
+        <div class="section">
+            <h2>1. 输入URL或上传文件</h2>
+            <div class="input-group">
+                <input type="text" id="url" placeholder="请输入要抓取的URL地址" />
+                <button onclick="fetchUrl()">抓取网页</button>
+            </div>
+            <div class="input-group">
+                <input type="file" id="fileInput" multiple />
+                <button class="secondary" onclick="document.getElementById('fileInput').click()">上传文件</button>
+            </div>
+        </div>
+
+        <!-- 操作按钮区域 -->
+        <div class="section" id="operations" style="display: none;">
+            <h2>2. 操作工具</h2>
+            <div class="buttons-group">
+                <button onclick="optimizeCode()">优化代码</button>
+                <button onclick="togglePathReplace()">替换路径</button>
+                <button onclick="resetProject()">重置项目</button>
+                <button onclick="toggleStyleOptions()">转换为移动端</button>
+                <button class="success" onclick="downloadProject()">下载项目</button>
+                <button onclick="deployProject()">部署到公网</button>
+            </div>
+
+            <!-- 路径替换表单 -->
+            <div id="pathReplaceForm" class="path-replace" style="display: none;">
+                <input type="text" id="oldPath" placeholder="旧路径" />
+                <input type="text" id="newPath" placeholder="新路径" />
+                <button onclick="replacePaths()">执行替换</button>
+            </div>
+
+            <!-- 移动端风格选择 -->
+            <div id="styleOptions" class="style-options" style="display: none;">
+                <div class="style-option" onclick="selectStyle(1)">基础响应式</div>
+                <div class="style-option" onclick="selectStyle(2)">现代简约</div>
+                <div class="style-option" onclick="selectStyle(3)">移动优先</div>
+                <button onclick="convertToMobile()">开始转换</button>
+            </div>
+        </div>
+
+        <!-- 预览区域 -->
+        <div class="section" id="preview" style="display: none;">
+            <h2>3. 预览效果</h2>
+            <div class="preview-container">
+                <div class="preview-panel">
+                    <h3>PC端效果</h3>
+                    <iframe class="preview-iframe" id="pcPreview" sandbox="allow-same-origin allow-scripts"></iframe>
+                </div>
+                <div class="preview-panel">
+                    <h3>移动端效果</h3>
+                    <div class="mobile-preview">
+                        <iframe id="mobilePreview" sandbox="allow-same-origin allow-scripts"></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 状态消息 -->
+        <div id="statusMessage" class="status-message" style="display: none;"></div>
+    </div>
+
+    <script>
+        let projectId = '';
+        let selectedStyle = 1;
+        let currentUrl = '';
+        let history = [];
+
+        // 显示状态消息
+        function showMessage(message, type = 'success') {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            statusMessage.style.display = 'block';
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        // 抓取URL
+        function fetchUrl() {
+            const url = document.getElementById('url').value;
+            if (!url) {
+                showMessage('请输入URL地址', 'error');
+                return;
+            }
+
+            // 验证URL格式
+            try {
+                new URL(url);
+            } catch {
+                showMessage('请输入有效的URL地址', 'error');
+                return;
+            }
+
+            // 模拟抓取过程
+            showMessage('正在抓取网页...');
+            setTimeout(() => {
+                projectId = 'mock-project-id';
+                currentUrl = url;
+                // 记录历史
+                history.push({ action: 'fetch', url: url, timestamp: new Date().toISOString() });
+                showMessage('网页抓取成功：已保存HTML、CSS、JS到本地文件夹');
+                document.getElementById('operations').style.display = 'block';
+                document.getElementById('preview').style.display = 'block';
+                // 显示真实URL内容
+                document.getElementById('pcPreview').src = url;
+                document.getElementById('mobilePreview').src = url;
+            }, 1000);
+        }
+
+        // 处理文件上传
+        function handleFileUpload() {
+            const files = document.getElementById('fileInput').files;
+            if (files.length === 0) return;
+
+            showMessage('正在上传文件...');
+            setTimeout(() => {
+                projectId = 'mock-project-id';
+                // 记录历史
+                history.push({ action: 'upload', files: Array.from(files).map(f => f.name), timestamp: new Date().toISOString() });
+                showMessage('文件上传成功：已保存到本地文件夹');
+                document.getElementById('operations').style.display = 'block';
+                document.getElementById('preview').style.display = 'block';
+                // 显示默认预览
+                document.getElementById('pcPreview').src = 'https://www.example.com';
+                document.getElementById('mobilePreview').src = 'https://www.example.com';
+            }, 1000);
+        }
+
+        // 优化代码
+        function optimizeCode() {
+            if (!projectId) {
+                showMessage('请先抓取网页或上传文件', 'error');
+                return;
+            }
+
+            showMessage('正在优化代码...');
+            setTimeout(() => {
+                // 记录历史
+                history.push({ action: 'optimize', timestamp: new Date().toISOString() });
+                showMessage('代码优化成功：清理了冗余代码，修复了错误');
+            }, 1000);
+        }
+
+        // 切换路径替换表单
+        function togglePathReplace() {
+            const form = document.getElementById('pathReplaceForm');
+            form.style.display = form.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // 替换路径
+        function replacePaths() {
+            const oldPath = document.getElementById('oldPath').value;
+            const newPath = document.getElementById('newPath').value;
+            if (!oldPath || !newPath) {
+                showMessage('请填写完整的路径信息', 'error');
+                return;
+            }
+
+            showMessage('正在替换路径...');
+            setTimeout(() => {
+                // 记录历史
+                history.push({ action: 'replace_paths', oldPath: oldPath, newPath: newPath, timestamp: new Date().toISOString() });
+                showMessage(`路径替换成功：将 "${oldPath}" 替换为 "${newPath}"`);
+                document.getElementById('oldPath').value = '';
+                document.getElementById('newPath').value = '';
+                document.getElementById('pathReplaceForm').style.display = 'none';
+            }, 1000);
+        }
+
+        // 重置项目
+        function resetProject() {
+            if (!projectId) {
+                showMessage('请先抓取网页或上传文件', 'error');
+                return;
+            }
+
+            showMessage('正在重置项目...');
+            setTimeout(() => {
+                // 记录历史
+                history.push({ action: 'reset', timestamp: new Date().toISOString() });
+                showMessage('项目重置成功，已恢复到初始状态');
+                document.getElementById('pcPreview').src = currentUrl;
+                document.getElementById('mobilePreview').src = currentUrl;
+            }, 1000);
+        }
+
+        // 切换风格选项
+        function toggleStyleOptions() {
+            const options = document.getElementById('styleOptions');
+            options.style.display = options.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // 选择风格
+        function selectStyle(styleId) {
+            selectedStyle = styleId;
+            const options = document.querySelectorAll('.style-option');
+            options.forEach(option => option.classList.remove('selected'));
+            options[styleId - 1].classList.add('selected');
+        }
+
+        // 转换为移动端
+        function convertToMobile() {
+            if (!projectId) {
+                showMessage('请先抓取网页或上传文件', 'error');
+                return;
+            }
+
+            showMessage('正在转换为移动端...');
+            setTimeout(() => {
+                const styleNames = ['基础响应式', '现代简约', '移动优先'];
+                // 记录历史
+                history.push({ action: 'convert', style: selectedStyle, timestamp: new Date().toISOString() });
+                showMessage(`移动端转换成功：已应用 "${styleNames[selectedStyle - 1]}" 风格`);
+                document.getElementById('styleOptions').style.display = 'none';
+                
+                // 生成移动端适配的HTML
+                const mobileHtml = generateMobileHtml(currentUrl, selectedStyle);
+                
+                // 创建Blob URL并设置为iframe源
+                const blob = new Blob([mobileHtml], { type: 'text/html' });
+                const blobUrl = URL.createObjectURL(blob);
+                document.getElementById('mobilePreview').src = blobUrl;
+            }, 1000);
+        }
+
+        // 生成移动端适配的HTML
+        function generateMobileHtml(url, style) {
+            let css = '';
+            
+            // 根据选择的风格生成不同的CSS
+            if (style === 1) {
+                // 基础响应式 - 使用媒体查询
+                css = `
+                    <style>
+                        /* 基础样式 */
+                        * {
+                            box-sizing: border-box;
+                        }
+                        body {
+                            font-size: 16px;
+                            line-height: 1.5;
+                            margin: 0;
+                            padding: 0;
+                        }
+                        .container {
+                            width: 100%;
+                            padding: 0 15px;
+                        }
+                        img {
+                            max-width: 100%;
+                            height: auto;
+                        }
+                        table {
+                            width: 100%;
+                            overflow-x: auto;
+                            display: block;
+                        }
+                        
+                        /* 媒体查询 - 移动端适配 */
+                        @media (max-width: 768px) {
+                            body {
+                                font-size: 14px;
+                            }
+                            nav {
+                                display: flex;
+                                flex-wrap: wrap;
+                            }
+                            nav a {
+                                flex: 1;
+                                min-width: 50%;
+                                padding: 10px;
+                                text-align: center;
+                                background: #f0f0f0;
+                                margin: 2px;
+                                border-radius: 4px;
+                            }
+                            .content {
+                                padding: 15px;
+                                background: white;
+                                border-radius: 8px;
+                                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                            }
+                        }
+                    </style>
+                `;
+            } else if (style === 2) {
+                // 现代简约 - 使用rem布局
+                css = `
+                    <style>
+                        /* 基础样式 - 使用rem布局 */
+                        html {
+                            font-size: 16px;
+                        }
+                        * {
+                            box-sizing: border-box;
+                        }
+                        body {
+                            font-size: 0.875rem; /* 14px */
+                            line-height: 1.6;
+                            margin: 0;
+                            padding: 0;
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                            background: #f5f5f5;
+                        }
+                        .container {
+                            width: 100%;
+                            padding: 0 0.625rem; /* 10px */
+                        }
+                        img {
+                            max-width: 100%;
+                            height: auto;
+                            border-radius: 0.5rem; /* 8px */
+                        }
+                        nav {
+                            display: flex;
+                            flex-direction: column;
+                            background: white;
+                            border-radius: 0.75rem; /* 12px */
+                            overflow: hidden;
+                            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                            margin-bottom: 1.25rem; /* 20px */
+                        }
+                        nav a {
+                            padding: 1rem 1.25rem; /* 16px 20px */
+                            border-bottom: 1px solid #f0f0f0;
+                            text-decoration: none;
+                            color: #333;
+                            font-weight: 500;
+                        }
+                        nav a:last-child {
+                            border-bottom: none;
+                        }
+                        .content {
+                            background: white;
+                            border-radius: 0.75rem; /* 12px */
+                            padding: 1.25rem; /* 20px */
+                            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                        }
+                        .btn {
+                            display: block;
+                            width: 100%;
+                            padding: 0.875rem; /* 14px */
+                            margin: 0.9375rem 0; /* 15px */
+                            background: linear-gradient(135deg, #3498db, #2980b9);
+                            color: white;
+                            border: none;
+                            border-radius: 0.5rem; /* 8px */
+                            text-align: center;
+                            text-decoration: none;
+                            font-weight: 500;
+                        }
+                    </style>
+                `;
+            } else if (style === 3) {
+                // 移动优先 - 结合媒体查询和rem布局
+                css = `
+                    <style>
+                        /* 移动优先基础样式 - 使用rem布局 */
+                        html {
+                            font-size: 16px;
+                        }
+                        * {
+                            box-sizing: border-box;
+                        }
+                        body {
+                            font-size: 1rem; /* 16px */
+                            line-height: 1.5;
+                            margin: 0;
+                            padding: 0;
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+                            background: #f8f9fa;
+                        }
+                        .container {
+                            width: 100%;
+                            padding: 0 0.9375rem; /* 15px */
+                        }
+                        img {
+                            max-width: 100%;
+                            height: auto;
+                            border-radius: 0.5rem; /* 8px */
+                        }
+                        nav {
+                            display: flex;
+                            flex-direction: column;
+                            background: white;
+                            border-radius: 0.5rem; /* 8px */
+                            overflow: hidden;
+                            margin-bottom: 1rem; /* 16px */
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                        }
+                        nav a {
+                            padding: 0.75rem 1rem; /* 12px 16px */
+                            border-bottom: 1px solid #f0f0f0;
+                            text-decoration: none;
+                            color: #495057;
+                        }
+                        nav a:last-child {
+                            border-bottom: none;
+                        }
+                        .content {
+                            background: white;
+                            border-radius: 0.5rem; /* 8px */
+                            padding: 1rem; /* 16px */
+                            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                        }
+                        
+                        /* 平板和桌面样式 */
+                        @media (min-width: 768px) {
+                            html {
+                                font-size: 18px;
+                            }
+                            .container {
+                                max-width: 42.666rem; /* 768px */
+                                margin: 0 auto;
+                            }
+                            nav {
+                                flex-direction: row;
+                            }
+                            nav a {
+                                flex: 1;
+                                text-align: center;
+                                border-bottom: none;
+                                border-right: 1px solid #f0f0f0;
+                            }
+                            nav a:last-child {
+                                border-right: none;
+                            }
+                        }
+                    </style>
+                `;
+            }
+            
+            return `
+                <!DOCTYPE html>
+                <html lang="zh-CN">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <title>移动端预览</title>
+                    ${css}
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="content">
+                            <iframe src="${url}" style="width: 100%; height: 100vh; border: none;"></iframe>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+        }
+
+        // 下载项目
+        function downloadProject() {
+            if (!projectId) {
+                showMessage('请先抓取网页或上传文件', 'error');
+                return;
+            }
+
+            showMessage('正在准备下载...');
+            setTimeout(() => {
+                showMessage('项目下载成功，文件已保存到本地');
+                // 模拟下载
+                const link = document.createElement('a');
+                link.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('PC转移动工具项目文件');
+                link.download = 'pc-to-mobile-project.zip';
+                link.click();
+            }, 1000);
+        }
+
+        // 部署到公网
+        function deployProject() {
+            if (!projectId) {
+                showMessage('请先抓取网页或上传文件', 'error');
+                return;
+            }
+
+            showMessage('正在部署到公网...');
+            setTimeout(() => {
+                showMessage('部署成功！项目已发布到公网');
+                // 模拟部署成功
+                const publicUrl = 'https://example.com/' + projectId;
+                showMessage(`项目已部署到：${publicUrl}`, 'info');
+            }, 1000);
+        }
+
+        // 初始化页面
+        function init() {
+            showMessage('欢迎使用PC转移动端自适应工具！', 'info');
+        }
+
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>

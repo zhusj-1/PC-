@@ -1,0 +1,8 @@
+Flask
+Flask-CORS
+requests
+beautifulsoup4
+lxml
+cssutils
+htmlmin
+jsmin
